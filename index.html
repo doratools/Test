@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joyland Activity Tracker // DoraTools</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --card: #101622;
+      --card-inner: #0b1019;
+      --border: #1e293b;
+      --text: #e6edf7;
+      --muted: #8a9bb5;
+      --accent: #6ea8fe;
+      --accent-soft: rgba(110, 168, 254, 0.14);
+      --green: #38d399;
+      --amber: #f6b93b;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 16px;
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 1.22rem; letter-spacing: 0.2px; }
+    .sub { color: var(--muted); font-size: 0.83rem; word-break: break-all; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    input[type="url"], textarea {
+      width: 100%;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    input[type="url"] { flex: 1; min-width: 210px; }
+    textarea { min-height: 110px; resize: vertical; font-family: monospace; font-size: 0.8rem; }
+    button {
+      background: var(--accent);
+      color: #07101f;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.22rem; font-weight: 700; color: var(--accent); }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; margin-top: 2px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .badge {
+      background: var(--green);
+      color: #05160f;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+    .feed-item {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+    }
+    .feed-item.unread { border-left: 3px solid var(--green); }
+    .feed-title { font-size: 0.9rem; font-weight: 600; }
+    .feed-time { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .bot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .bot-row:last-child { border-bottom: none; }
+    .bot-row a { color: var(--text); text-decoration: none; font-weight: 600; }
+    .bot-row a:hover { color: var(--accent); }
+    .msg-warn { color: var(--amber); font-size: 0.82rem; margin-top: 8px; }
+    .msg-info { color: var(--muted); font-size: 0.8rem; margin-top: 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="headerTitle">Joyland Notifications</h1>
+      <div class="sub" id="profileSubtitle">No profile linked yet</div>
+    </div>
+    <div class="row" style="margin-top:0;">
+      <button id="refreshBtn" class="secondary hidden">Check Now</button>
+      <button id="pasteToggleBtn" class="secondary hidden">Paste HTML</button>
+      <button id="changeLinkBtn" class="secondary hidden">Change Link</button>
+    </div>
+  </header>
+
+  <!-- Initial Setup -->
+  <section id="setupCard" class="card">
+    <div style="font-weight:600;">Link a Joyland Profile</div>
+    <p class="sub" style="margin-top:4px;">
+      Paste any public Joyland profile URL (for example <code>https://www.joyland.ai/profile/LEgoow</code>). It stays cached in your browser and checks for updates automatically when you open this page.
+    </p>
+    <div class="row">
+      <input id="urlInput" type="url" placeholder="https://www.joyland.ai/profile/..." />
+      <button id="saveProfileBtn">Start Tracking</button>
+    </div>
+    <div id="setupError" class="msg-warn"></div>
+  </section>
+
+  <!-- Optional Manual HTML Snapshot Importer (for client-rendered SPA fallback) -->
+  <section id="pasteCard" class="card hidden">
+    <div style="font-weight:600;">Import Rendered Profile HTML</div>
+    <p class="sub" style="margin-top:4px;">
+      If Joyland's live SPA shell didn't include bot cards on background fetch, paste the rendered <code>&lt;html&gt;</code> source of your profile page here to log the exact diff.
+    </p>
+    <div class="row">
+      <textarea id="htmlInput" placeholder="Paste rendered profile HTML here..."></textarea>
+    </div>
+    <div class="row">
+      <button id="importHtmlBtn">Process HTML Snapshot</button>
+      <button id="cancelPasteBtn" class="secondary">Close</button>
+    </div>
+    <div id="pasteMsg" class="msg-warn"></div>
+  </section>
+
+  <!-- Main Dashboard -->
+  <main id="dashboard" class="hidden">
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span style="font-weight:600;">Profile Stats</span>
+        <span class="sub" id="lastSyncText">Never checked</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statFollowers">0</div>
+          <div class="stat-lbl">Followers</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statLikes">0</div>
+          <div class="stat-lbl">Total Bot Likes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statChats">0</div>
+          <div class="stat-lbl">Total Bot Chats</div>
+        </div>
+      </div>
+      <div id="syncNotice" class="msg-info"></div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="notifications">
+        Notifications <span class="badge" id="unreadBadge">0</span>
+      </button>
+      <button class="tab-btn" data-tab="bots">
+        Public Bots (<span id="botCountBadge">0</span>)
+      </button>
+      <button class="tab-btn secondary" id="markAllReadBtn" style="margin-left:auto;">Mark All Read</button>
+    </div>
+
+    <section id="notificationsTab" class="card">
+      <div id="feedContainer"></div>
+    </section>
+
+    <section id="botsTab" class="card hidden">
+      <div id="botsContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    const WORKER_URL = "https://tools.d39340803.workers.dev";
+    const STORAGE_KEY = "joyland_creator_tracker_v2";
+
+    const store = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+          profileUrl: "",
+          lastSync: null,
+          snapshot: null,
+          events: [],
+        };
+      } catch {
+        return { profileUrl: "", lastSync: null, snapshot: null, events: [] };
+      }
+    })();
+
+    function saveStore() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    }
+
+    function parseCompactNum(raw) {
+      if (typeof raw === "number") return raw;
+      if (!raw) return 0;
+      const clean = String(raw).trim().replace(/,/g, "").toLowerCase();
+      if (clean.endsWith("k")) return Math.round(parseFloat(clean) * 1000);
+      if (clean.endsWith("m")) return Math.round(parseFloat(clean) * 1000000);
+      const n = parseInt(clean, 10);
+      return Number.isNaN(n) ? 0 : n;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /**
+     * Parses Joyland profile HTML matching the Vue/Tailwind profile structure:
+     * - Handle: .text-xl.font-bold
+     * - Top counters: Followers, Following, Likes
+     * - Bot cards: .profile-bot-grid > div with a[href^="/chat/"]
+     */
+    function parseJoylandProfileHtml(html) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+
+      const handleEl = doc.querySelector(".text-xl.font-bold");
+      const handle = handleEl ? handleEl.textContent.trim() : "";
+
+      let followers = 0;
+      let following = 0;
+      let profileLikes = 0;
+
+      // Top profile counters (Followers, Following, Likes)
+      doc.querySelectorAll(".flex.gap-x-5 > div").forEach((box) => {
+        const label = (box.querySelector(".text-xs")?.textContent || "").trim().toLowerCase();
+        const val = parseCompactNum(box.querySelector(".text-base.font-semibold")?.textContent || "0");
+        if (label === "followers") followers = val;
+        else if (label === "following") following = val;
+        else if (label === "likes") profileLikes = val;
+      });
+
+      // Extract bot cards from .profile-bot-grid
+      const bots = {};
+      doc.querySelectorAll(".profile-bot-grid > div").forEach((card, idx) => {
+        const link = card.querySelector('a[href^="/chat/"]');
+        const href = link?.getAttribute("href") || `bot_${idx}`;
+        const nameEl = card.querySelector(".truncate");
+        const name = (nameEl?.textContent || `Bot #${idx + 1}`).trim();
+
+        // Bottom overlay inside the image container holds [chats, likes]
+        const statSpans = card.querySelectorAll(".mt-auto .flex.items-center > span");
+        const chats = parseCompactNum(statSpans[0]?.textContent || "0");
+        const likes = parseCompactNum(statSpans[1]?.textContent || "0");
+
+        bots[href] = {
+          id: href,
+          name,
+          chats,
+          likes,
+          url: `https://www.joyland.ai${href.startsWith("/") ? href : "/" + href}`,
+        };
+      });
+
+      let totalBotLikes = 0;
+      let totalBotChats = 0;
+      for (const b of Object.values(bots)) {
+        totalBotLikes += b.likes;
+        totalBotChats += b.chats;
+      }
+
+      return {
+        handle,
+        followers,
+        following,
+        profileLikes,
+        totalBotLikes,
+        totalBotChats,
+        bots,
+      };
+    }
+
+    function diffSnapshots(prev, next) {
+      const time = new Date().toLocaleString();
+      const events = [];
+      const botCount = Object.keys(next.bots).length;
+
+      if (!prev) {
+        events.push({
+          text: `Initial snapshot saved${next.handle ? ` for ${next.handle}` : ""}: ${next.followers} followers, ${next.totalBotLikes.toLocaleString()} likes, ${next.totalBotChats.toLocaleString()} chats across ${botCount} bots.`,
+          time,
+          unread: true,
+        });
+        return events;
+      }
+
+      const fDiff = next.followers - prev.followers;
+      if (fDiff !== 0) {
+        events.push({
+          text: `${fDiff > 0 ? "+" : ""}${fDiff} follower${Math.abs(fDiff) === 1 ? "" : "s"} (Total: ${next.followers})`,
+          time,
+          unread: true,
+        });
+      }
+
+      for (const [id, cur] of Object.entries(next.bots)) {
+        const old = prev.bots[id];
+        if (!old) {
+          events.push({
+            text: `New public bot published: "${cur.name}"`,
+            time,
+            unread: true,
+          });
+          continue;
+        }
+
+        const likeDiff = cur.likes - old.likes;
+        if (likeDiff > 0) {
+          events.push({
+            text: `+${likeDiff} like${likeDiff === 1 ? "" : "s"} on "${cur.name}" (Total: ${cur.likes})`,
+            time,
+            unread: true,
+          });
+        }
+
+        const chatDiff = cur.chats - old.chats;
+        if (chatDiff > 0) {
+          events.push({
+            text: `+${chatDiff.toLocaleString()} chat${chatDiff === 1 ? "" : "s"} on "${cur.name}" (Total: ${cur.chats.toLocaleString()})`,
+            time,
+            unread: true,
+          });
+        }
+      }
+
+      return events;
+    }
+
+    function applySnapshot(nextSnap) {
+      const fresh = diffSnapshots(store.snapshot, nextSnap);
+      if (fresh.length > 0) {
+        store.events = [...fresh, ...store.events].slice(0, 150);
+      }
+      store.snapshot = nextSnap;
+      store.lastSync = new Date().toLocaleString();
+      saveStore();
+      render();
+    }
+
+    async function fetchAndSync() {
+      if (!store.profileUrl) return;
+      const refreshBtn = document.getElementById("refreshBtn");
+      const lastSyncText = document.getElementById("lastSyncText");
+      const syncNotice = document.getElementById("syncNotice");
+
+      refreshBtn.disabled = true;
+      lastSyncText.textContent = "Checking...";
+      syncNotice.textContent = "";
+
+      try {
+        const res = await fetch(`${WORKER_URL}?url=${encodeURIComponent(store.profileUrl)}`);
+        if (!res.ok) throw new Error(`Worker returned HTTP ${res.status}`);
+        const html = await res.text();
+
+        const parsed = parseJoylandProfileHtml(html);
+        const foundBots = Object.keys(parsed.bots).length;
+
+        if (foundBots === 0 && !parsed.handle) {
+          lastSyncText.textContent = store.lastSync ? `Last valid sync: ${store.lastSync}` : "SPA shell returned";
+          syncNotice.innerHTML =
+            `Joyland returned an unrendered Vue shell without bot cards. Use <strong>Paste HTML</strong> to import a rendered profile snapshot, or connect a Joyland JSON endpoint.`;
+          return;
+        }
+
+        applySnapshot(parsed);
+      } catch (err) {
+        lastSyncText.textContent = `Check failed: ${err.message}`;
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    function render() {
+      const hasUrl = Boolean(store.profileUrl);
+      document.getElementById("setupCard").classList.toggle("hidden", hasUrl);
+      document.getElementById("dashboard").classList.toggle("hidden", !hasUrl);
+      document.getElementById("refreshBtn").classList.toggle("hidden", !hasUrl);
+      document.getElementById("pasteToggleBtn").classList.toggle("hidden", !hasUrl);
+      document.getElementById("changeLinkBtn").classList.toggle("hidden", !hasUrl);
+
+      if (!hasUrl) return;
+
+      const handle = store.snapshot?.handle;
+      document.getElementById("headerTitle").textContent = handle
+        ? `${handle} // Notifications`
+        : "Joyland Notifications";
+      document.getElementById("profileSubtitle").textContent = store.profileUrl;
+      document.getElementById("lastSyncText").textContent = store.lastSync
+        ? `Updated: ${store.lastSync}`
+        : "Pending first check";
+
+      const snap = store.snapshot;
+      document.getElementById("statFollowers").textContent = (snap?.followers ?? 0).toLocaleString();
+      document.getElementById("statLikes").textContent = (snap?.totalBotLikes ?? 0).toLocaleString();
+      document.getElementById("statChats").textContent = (snap?.totalBotChats ?? 0).toLocaleString();
+
+      const botsList = snap ? Object.values(snap.bots) : [];
+      document.getElementById("botCountBadge").textContent = botsList.length;
+
+      document.getElementById("botsContainer").innerHTML = botsList.length
+        ? botsList
+            .map(
+              (b) => `
+            <div class="bot-row">
+              <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener">${escapeHtml(b.name)}</a>
+              <span class="sub">${b.likes.toLocaleString()} likes · ${b.chats.toLocaleString()} chats</span>
+            </div>`
+            )
+            .join("")
+        : `<div class="sub">No bot cards captured yet. Tap <strong>Paste HTML</strong> if Joyland's background fetch only returns the empty SPA shell.</div>`;
+
+      const unreadCount = store.events.filter((e) => e.unread).length;
+      document.getElementById("unreadBadge").textContent = unreadCount;
+
+      document.getElementById("feedContainer").innerHTML = store.events.length
+        ? store.events
+            .map(
+              (ev) => `
+            <div class="feed-item ${ev.unread ? "unread" : ""}">
+              <div class="feed-title">${escapeHtml(ev.text)}</div>
+              <div class="feed-time">${escapeHtml(ev.time)}</div>
+            </div>`
+            )
+            .join("")
+        : `<div class="sub">No notifications logged yet. Any follower, like, or chat changes will show up here when you open the page.</div>`;
+    }
+
+    // Event bindings
+    document.getElementById("saveProfileBtn").addEventListener("click", () => {
+      const raw = document.getElementById("urlInput").value.trim();
+      const errEl = document.getElementById("setupError");
+      try {
+        const parsedUrl = new URL(raw);
+        if (!parsedUrl.hostname.endsWith("joyland.ai")) {
+          throw new Error("Please enter a valid joyland.ai profile link.");
+        }
+        errEl.textContent = "";
+        store.profileUrl = parsedUrl.toString();
+        store.snapshot = null;
+        store.events = [];
+        store.lastSync = null;
+        saveStore();
+        render();
+        fetchAndSync();
+      } catch (e) {
+        errEl.textContent = e.message;
+      }
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", fetchAndSync);
+
+    document.getElementById("changeLinkBtn").addEventListener("click", () => {
+      document.getElementById("urlInput").value = store.profileUrl;
+      store.profileUrl = "";
+      saveStore();
+      document.getElementById("pasteCard").classList.add("hidden");
+      render();
+    });
+
+    document.getElementById("pasteToggleBtn").addEventListener("click", () => {
+      document.getElementById("pasteCard").classList.toggle("hidden");
+    });
+
+    document.getElementById("cancelPasteBtn").addEventListener("click", () => {
+      document.getElementById("pasteCard").classList.add("hidden");
+    });
+
+    document.getElementById("importHtmlBtn").addEventListener("click", () => {
+      const rawHtml = document.getElementById("htmlInput").value.trim();
+      const msgEl = document.getElementById("pasteMsg");
+      if (!rawHtml) {
+        msgEl.textContent = "Paste the rendered HTML first.";
+        return;
+      }
+      const parsed = parseJoylandProfileHtml(rawHtml);
+      if (Object.keys(parsed.bots).length === 0 && !parsed.handle) {
+        msgEl.textContent = "Could not find profile elements in that HTML. Make sure you copied the outerHTML of the loaded profile page.";
+        return;
+      }
+      msgEl.textContent = "";
+      document.getElementById("htmlInput").value = "";
+      document.getElementById("pasteCard").classList.add("hidden");
+      applySnapshot(parsed);
+    });
+
+    document.getElementById("markAllReadBtn").addEventListener("click", () => {
+      store.events.forEach((e) => (e.unread = false));
+      saveStore();
+      render();
+    });
+
+    document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn[data-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.getElementById("notificationsTab").classList.toggle("hidden", target !== "notifications");
+        document.getElementById("botsTab").classList.toggle("hidden", target !== "bots");
+      });
+    });
+
+    // Auto-run on page open if profile link is cached
+    render();
+    if (store.profileUrl) {
+      fetchAndSync();
+    }
+  </script>
+</body>
+</html>
