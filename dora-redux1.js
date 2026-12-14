@@ -5,6 +5,8 @@
     const initialVideoId = VIDEO_ID_REGEX.test(rawVid) ? rawVid : null;
 
     const UNNECESSARY_SELECTORS = [
+        "#playerWrapper",
+        "#youtube-player",
         "#contentContainer",
         "#tabBar",
         "#customAlertOverlay",
@@ -21,13 +23,16 @@
     function dumpUnnecessaryDom(isDirect) {
         if (!isDirect) return;
         for (let i = 0; i < UNNECESSARY_SELECTORS.length; i++) {
-            document.querySelectorAll(UNNECESSARY_SELECTORS[i]).forEach((el) => el.remove());
+            document.querySelectorAll(UNNECESSARY_SELECTORS[i]).forEach((el) => {
+                if (!el.closest("#dora-player-root")) {
+                    el.remove();
+                }
+            });
         }
         document.body.classList.remove("has-tabs", "has-chrome");
         document.body.classList.add("direct-player-only");
     }
 
-    // Minimal Redux-style store (zero middleware overhead)
     function createStore(reducer, preloadedState) {
         let state = preloadedState;
         const listeners = new Set();
@@ -84,7 +89,6 @@
     dumpUnnecessaryDom(Boolean(initialVideoId));
     const store = createStore(playerReducer, initialState);
 
-    // Load addons only when NOT in direct ?v= mode
     if (!initialVideoId && !document.getElementById("dora-core-script")) {
         const core = document.createElement("script");
         core.id = "dora-core-script";
@@ -153,7 +157,10 @@
         };
     }
 
+    let reactRoot = null;
+
     function mountReactApp(React, ReactDOM) {
+        if (reactRoot) return;
         const { useEffect, useRef, useState } = React;
         const h = React.createElement;
 
@@ -376,17 +383,17 @@
             );
         }
 
-        const mountTarget = document.getElementById("root") || (() => {
+        const mountTarget = document.getElementById("dora-player-root") || (() => {
             const d = document.createElement("div");
-            d.id = "root";
+            d.id = "dora-player-root";
             document.body.prepend(d);
             return d;
         })();
 
-        ReactDOM.createRoot(mountTarget).render(h(PlayerView));
+        reactRoot = ReactDOM.createRoot(mountTarget);
+        reactRoot.render(h(PlayerView));
     }
 
-    // Load React & ReactDOM from ESM CDN only if needed
     import("https://esm.sh/react@18").then(async (ReactMod) => {
         const DomMod = await import("https://esm.sh/react-dom@18/client");
         mountReactApp(ReactMod.default || ReactMod, DomMod.default || DomMod);
