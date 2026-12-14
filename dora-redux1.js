@@ -5,6 +5,8 @@
     const initialVideoId = VIDEO_ID_REGEX.test(rawVid) ? rawVid : null;
 
     const UNNECESSARY_SELECTORS = [
+        'link[href*="headbar-sidebar.css"]',
+        'link[href*="music-addon.css"]',
         "#playerWrapper",
         "#youtube-player",
         "#contentContainer",
