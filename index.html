@@ -1,578 +1,260 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Joyland Activity Tracker // DoraTools</title>
-  <style>
-    :root {
-      --bg: #080b12;
-      --card: #101622;
-      --card-inner: #0b1019;
-      --border: #1e293b;
-      --text: #e6edf7;
-      --muted: #8a9bb5;
-      --accent: #6ea8fe;
-      --accent-soft: rgba(110, 168, 254, 0.14);
-      --green: #38d399;
-      --amber: #f6b93b;
-      --red: #f87171;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 740px;
-      margin: 0 auto;
-      padding: 16px;
-      line-height: 1.5;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    h1 { font-size: 1.22rem; letter-spacing: 0.2px; }
-    .sub { color: var(--muted); font-size: 0.83rem; word-break: break-all; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-    input[type="url"], textarea {
-      width: 100%;
-      background: var(--card-inner);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
-      font-family: inherit;
-    }
-    input[type="url"] { flex: 1; min-width: 210px; }
-    textarea { min-height: 110px; resize: vertical; font-family: monospace; font-size: 0.8rem; }
-    button {
-      background: var(--accent);
-      color: #07101f;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-    button.secondary {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .stat-box {
-      background: var(--card-inner);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 8px;
-      text-align: center;
-    }
-    .stat-val { font-size: 1.22rem; font-weight: 700; color: var(--accent); }
-    .stat-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; margin-top: 2px; }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-    }
-    .tab-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-    .badge {
-      background: var(--green);
-      color: #05160f;
-      border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      margin-left: 4px;
-    }
-    .feed-item {
-      background: var(--card-inner);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      margin-bottom: 8px;
-    }
-    .feed-item.unread { border-left: 3px solid var(--green); }
-    .feed-title { font-size: 0.9rem; font-weight: 600; }
-    .feed-time { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
-    .bot-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
-    }
-    .bot-row:last-child { border-bottom: none; }
-    .bot-row a { color: var(--text); text-decoration: none; font-weight: 600; }
-    .bot-row a:hover { color: var(--accent); }
-    .msg-warn { color: var(--amber); font-size: 0.82rem; margin-top: 8px; }
-    .msg-info { color: var(--muted); font-size: 0.8rem; margin-top: 8px; }
-    .hidden { display: none; }
-  </style>
-</head>
-<body>
-  <header>
-    <div>
-      <h1 id="headerTitle">Joyland Notifications</h1>
-      <div class="sub" id="profileSubtitle">No profile linked yet</div>
-    </div>
-    <div class="row" style="margin-top:0;">
-      <button id="refreshBtn" class="secondary hidden">Check Now</button>
-      <button id="pasteToggleBtn" class="secondary hidden">Paste HTML</button>
-      <button id="changeLinkBtn" class="secondary hidden">Change Link</button>
-    </div>
-  </header>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Dora's Music Player</title>
+        <link rel="stylesheet" href="https://doratools.github.io/tools/css/header-sidebar.css" />
+        <link rel="stylesheet" href="https://doratools.github.io/tools/css/music.css" />
+    </head>
+    <body>
+    <!-- PURE CSS SIDEBAR TOGGLE INPUT (NO JS FOR OPEN/CLOSE) -->
+    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-input" aria-hidden="true" />
 
-  <!-- Initial Setup -->
-  <section id="setupCard" class="card">
-    <div style="font-weight:600;">Link a Joyland Profile</div>
-    <p class="sub" style="margin-top:4px;">
-      Paste any public Joyland profile URL (for example <code>https://www.joyland.ai/profile/LEgoow</code>). It stays cached in your browser and checks for updates automatically when you open this page.
-    </p>
-    <div class="row">
-      <input id="urlInput" type="url" placeholder="https://www.joyland.ai/profile/..." />
-      <button id="saveProfileBtn">Start Tracking</button>
-    </div>
-    <div id="setupError" class="msg-warn"></div>
-  </section>
-
-  <!-- Optional Manual HTML Snapshot Importer (for client-rendered SPA fallback) -->
-  <section id="pasteCard" class="card hidden">
-    <div style="font-weight:600;">Import Rendered Profile HTML</div>
-    <p class="sub" style="margin-top:4px;">
-      If Joyland's live SPA shell didn't include bot cards on background fetch, paste the rendered <code>&lt;html&gt;</code> source of your profile page here to log the exact diff.
-    </p>
-    <div class="row">
-      <textarea id="htmlInput" placeholder="Paste rendered profile HTML here..."></textarea>
-    </div>
-    <div class="row">
-      <button id="importHtmlBtn">Process HTML Snapshot</button>
-      <button id="cancelPasteBtn" class="secondary">Close</button>
-    </div>
-    <div id="pasteMsg" class="msg-warn"></div>
-  </section>
-
-  <!-- Main Dashboard -->
-  <main id="dashboard" class="hidden">
-    <section class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span style="font-weight:600;">Profile Stats</span>
-        <span class="sub" id="lastSyncText">Never checked</span>
-      </div>
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-val" id="statFollowers">0</div>
-          <div class="stat-lbl">Followers</div>
+    <!-- FIXED 100%-WIDTH COMPACT HEADER -->
+    <header class="top-brand-bar" id="top">
+        <div class="brand-left">
+            <label for="sidebar-toggle" class="menu-toggle-btn" id="openSidebarBtn" aria-label="Open Navigation Menu" title="Open Navigation Menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </label>
+            <div class="logo-frame">
+                <img src="./Assets/Logo.webp" alt="DoraTools Logo" decoding="async" />
+            </div>
+            <div class="brand-text-wrap">
+                <h1 class="brand-name">DoraTools</h1>
+                <span class="brand-sub">Joyland Creator Workbench &amp; Studio</span>
+            </div>
         </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statLikes">0</div>
-          <div class="stat-lbl">Total Bot Likes</div>
+        <div class="header-right">
+            <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="header-profile-quick">
+                <span>Dora on Joyland</span>
+                <span aria-hidden="true">&#8599;</span>
+            </a>
+            <span class="hz-pill" id="hzBadge">Native</span>
         </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statChats">0</div>
-          <div class="stat-lbl">Total Bot Chats</div>
+    </header>
+
+    <!-- DIMMING BACKDROP (CLICKING CLOSES CHECKBOX VIA LABEL) -->
+    <label for="sidebar-toggle" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Close Sidebar Backdrop"></label>
+
+    <!-- SLIDE-OUT SIDEBAR DRAWER -->
+    <aside class="sidebar-drawer" id="sidebarDrawer" aria-label="Module Navigation">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <div class="sidebar-logo-box">
+                    <img src="./Assets/Logo.webp" alt="DoraTools" decoding="async" />
+                </div>
+                <span class="sidebar-title">DoraTools Navigation</span>
+            </div>
+            <label for="sidebar-toggle" class="sidebar-close-btn" id="closeSidebarBtn" aria-label="Close Sidebar" title="Close Sidebar">&times;</label>
         </div>
-      </div>
-      <div id="syncNotice" class="msg-info"></div>
-    </section>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="notifications">
-        Notifications <span class="badge" id="unreadBadge">0</span>
-      </button>
-      <button class="tab-btn" data-tab="bots">
-        Public Bots (<span id="botCountBadge">0</span>)
-      </button>
-      <button class="tab-btn secondary" id="markAllReadBtn" style="margin-left:auto;">Mark All Read</button>
-    </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Overview</div>
+            <a href="./" class="nav-item active">
+                <span>Home</span>
+            </a>
 
-    <section id="notificationsTab" class="card">
-      <div id="feedContainer"></div>
-    </section>
+            <div class="sidebar-section-label">Creator Modules</div>
+            <a href="#top" class="nav-item" id="navMusic">
+                <span>Dora's Music Player</span>
+                <span class="nav-badge live">Live</span>
+            </a>
+            <a href="./greeting-designer" class="nav-item">
+                <span>Greeting Designer</span>
+                <span class="nav-badge live">Live</span>
+            </a>
+            <a href="./ui-redesigner" class="nav-item is-soon" data-soon="Joyland UI Redesigner">
+                <span>UI Redesigner</span>
+                <span class="nav-badge soon">Soon</span>
+            </a>
 
-    <section id="botsTab" class="card hidden">
-      <div id="botsContainer"></div>
-    </section>
-  </main>
+            <div class="sidebar-section-label">Creator Profile</div>
+            <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="nav-item profile-link">
+                <span>Joyland Profile — Dora</span>
+            </a>
+        </nav>
 
-  <script>
-    const WORKER_URL = "https://tools.d39340803.workers.dev";
-    const STORAGE_KEY = "joyland_creator_tracker_v2";
+        <div class="sidebar-footer">
+            <span>DoraTools by Dora</span>
+            <span class="sidebar-version">v1.0.0</span>
+        </div>
+    </aside>
 
-    const store = (() => {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-          profileUrl: "",
-          lastSync: null,
-          snapshot: null,
-          events: [],
-        };
-      } catch {
-        return { profileUrl: "", lastSync: null, snapshot: null, events: [] };
-      }
-    })();
+    <!--app-->
+        <div id="customAlertOverlay">
+            <div class="custom-alert-box">
+                <div id="modalTitle" class="custom-alert-title">Notice</div>
+                <div id="customAlertMessage" class="custom-alert-message">Message here</div>
+                <div id="modalExtraContainer"></div>
+                <div class="custom-alert-btn-group">
+                    <button id="customAlertOkBtn" class="custom-alert-btn">OK</button>
+                </div>
+            </div>
+        </div>
 
-    function saveStore() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-    }
+        <div id="pickerOverlay">
+            <div class="custom-alert-box">
+                <div id="pkTitle" class="custom-alert-title"></div>
+                <div id="pkBody"></div>
+                <button id="pkClose" class="modal-x" title="Close" aria-label="Close">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+                        />
+                    </svg>
+                </button>
+            </div>
+        </div>
 
-    function parseCompactNum(raw) {
-      if (typeof raw === "number") return raw;
-      if (!raw) return 0;
-      const clean = String(raw).trim().replace(/,/g, "").toLowerCase();
-      if (clean.endsWith("k")) return Math.round(parseFloat(clean) * 1000);
-      if (clean.endsWith("m")) return Math.round(parseFloat(clean) * 1000000);
-      const n = parseInt(clean, 10);
-      return Number.isNaN(n) ? 0 : n;
-    }
+        <div id="songMenu"></div>
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+        <div class="player-wrapper" id="playerWrapper">
+            <div class="player-main">
+                <div class="track-left">
+                    <a
+                        id="ytAnchorThumbnail"
+                        class="yt-link"
+                        href="#"
+                        target="_blank"
+                        title="Watch on YouTube"
+                        style="display: none"
+                    >
+                        <img id="trackThumbnail" src="" alt="Thumbnail" crossorigin="anonymous" />
+                    </a>
+                    <div class="track-info">
+                        <div class="brand-title">Dora's Music Player</div>
+                        <div class="marquee-container">
+                            <div class="track-title-wrapper" id="marqueeWrapper">
+                                <a
+                                    id="ytAnchorTitle1"
+                                    class="track-title"
+                                    href="#"
+                                    target="_blank"
+                                    title="Watch on YouTube"
+                                    >No track loaded</a
+                                >
+                                <a
+                                    id="ytAnchorTitle2"
+                                    class="track-title"
+                                    href="#"
+                                    target="_blank"
+                                    title="Watch on YouTube"
+                                    >No track loaded</a
+                                >
+                            </div>
+                        </div>
+                        <div id="trackTimeDisplay" class="track-time">0:00 / 0:00</div>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button id="startOverBtn" class="control-btn" title="Start Over">
+                        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" /></svg>
+                    </button>
+                    <button id="playPauseBtn" class="control-btn primary" title="Play/Pause">
+                        <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                        <svg id="pauseIcon" viewBox="0 0 24 24" style="display: none">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                        </svg>
+                    </button>
+                    <button id="endSongBtn" class="control-btn" title="End Song">
+                        <svg viewBox="0 0 24 24"><path d="M18 18h-2V6h2zM14.5 12L6 6v12z" /></svg>
+                    </button>
+                    <button id="loopBtn" class="control-btn" title="Toggle Loop">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"
+                            />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div id="progressBarContainer" class="progress-bar-container" title="Seek">
+                <div id="progressBarFill" class="progress-bar-fill"></div>
+            </div>
+        </div>
 
-    /**
-     * Parses Joyland profile HTML matching the Vue/Tailwind profile structure:
-     * - Handle: .text-xl.font-bold
-     * - Top counters: Followers, Following, Likes
-     * - Bot cards: .profile-bot-grid > div with a[href^="/chat/"]
-     */
-    function parseJoylandProfileHtml(html) {
-      const doc = new DOMParser().parseFromString(html, "text/html");
+        <div id="contentContainer" class="content-container">
+            <!-- HOME TAB (everything that was here before) -->
+            <div id="view-home" class="view active">
+                <div class="input-group">
+                    <input type="text" id="ytInput" placeholder="Paste YouTube link or Video ID..." />
+                    <button id="loadBtn">Play</button>
+                </div>
+                <div class="action-row"><button class="embed-btn">Get Embed Code</button></div>
+                <div class="history-section" id="historySection" style="display: none">
+                    <div class="history-header">
+                        <div class="history-label" id="historyLabel">Recently Played (0/100)</div>
+                        <button class="clear-history-btn" id="clearHistoryBtn">Clear history</button>
+                    </div>
+                    <div class="history-list" id="historyList"></div>
+                    <button
+                        class="history-toggle-btn"
+                        id="historyToggleBtn"
+                        style="display: none"
+                        onclick="toggleHistoryExpansion()"
+                    >
+                        See more
+                    </button>
+                </div>
+                <div class="search-section">
+                    <div class="search-label">Search YouTube</div>
+                    <div class="search-box-wrapper">
+                        <div class="input-group">
+                            <input
+                                type="text"
+                                id="ytSearchInput"
+                                placeholder="Search song or artist name..."
+                                autocomplete="off"
+                            />
+                            <button id="ytSearchBtn">Search</button>
+                        </div>
+                        <div class="suggestions-dropdown" id="suggestionsDropdown"></div>
+                    </div>
+                    <div class="search-results-list" id="searchResultsList"></div>
+                </div>
+            </div>
 
-      const handleEl = doc.querySelector(".text-xl.font-bold");
-      const handle = handleEl ? handleEl.textContent.trim() : "";
+            <!-- SUBSCRIPTION TAB -->
+            <div id="view-subs" class="view">
+                <div class="action-row"><button class="embed-btn">Get Embed Code</button></div>
+                <div id="subsContent" class="view active"></div>
+            </div>
 
-      let followers = 0;
-      let following = 0;
-      let profileLikes = 0;
+            <!-- USER FEED TAB -->
+            <div id="view-feed" class="view">
+                <div class="action-row"><button class="embed-btn">Get Embed Code</button></div>
+                <div id="feedContent" class="view active"></div>
+            </div>
+        </div>
 
-      // Top profile counters (Followers, Following, Likes)
-      doc.querySelectorAll(".flex.gap-x-5 > div").forEach((box) => {
-        const label = (box.querySelector(".text-xs")?.textContent || "").trim().toLowerCase();
-        const val = parseCompactNum(box.querySelector(".text-base.font-semibold")?.textContent || "0");
-        if (label === "followers") followers = val;
-        else if (label === "following") following = val;
-        else if (label === "likes") profileLikes = val;
-      });
-
-      // Extract bot cards from .profile-bot-grid
-      const bots = {};
-      doc.querySelectorAll(".profile-bot-grid > div").forEach((card, idx) => {
-        const link = card.querySelector('a[href^="/chat/"]');
-        const href = link?.getAttribute("href") || `bot_${idx}`;
-        const nameEl = card.querySelector(".truncate");
-        const name = (nameEl?.textContent || `Bot #${idx + 1}`).trim();
-
-        // Bottom overlay inside the image container holds [chats, likes]
-        const statSpans = card.querySelectorAll(".mt-auto .flex.items-center > span");
-        const chats = parseCompactNum(statSpans[0]?.textContent || "0");
-        const likes = parseCompactNum(statSpans[1]?.textContent || "0");
-
-        bots[href] = {
-          id: href,
-          name,
-          chats,
-          likes,
-          url: `https://www.joyland.ai${href.startsWith("/") ? href : "/" + href}`,
-        };
-      });
-
-      let totalBotLikes = 0;
-      let totalBotChats = 0;
-      for (const b of Object.values(bots)) {
-        totalBotLikes += b.likes;
-        totalBotChats += b.chats;
-      }
-
-      return {
-        handle,
-        followers,
-        following,
-        profileLikes,
-        totalBotLikes,
-        totalBotChats,
-        bots,
-      };
-    }
-
-    function diffSnapshots(prev, next) {
-      const time = new Date().toLocaleString();
-      const events = [];
-      const botCount = Object.keys(next.bots).length;
-
-      if (!prev) {
-        events.push({
-          text: `Initial snapshot saved${next.handle ? ` for ${next.handle}` : ""}: ${next.followers} followers, ${next.totalBotLikes.toLocaleString()} likes, ${next.totalBotChats.toLocaleString()} chats across ${botCount} bots.`,
-          time,
-          unread: true,
-        });
-        return events;
-      }
-
-      const fDiff = next.followers - prev.followers;
-      if (fDiff !== 0) {
-        events.push({
-          text: `${fDiff > 0 ? "+" : ""}${fDiff} follower${Math.abs(fDiff) === 1 ? "" : "s"} (Total: ${next.followers})`,
-          time,
-          unread: true,
-        });
-      }
-
-      for (const [id, cur] of Object.entries(next.bots)) {
-        const old = prev.bots[id];
-        if (!old) {
-          events.push({
-            text: `New public bot published: "${cur.name}"`,
-            time,
-            unread: true,
-          });
-          continue;
-        }
-
-        const likeDiff = cur.likes - old.likes;
-        if (likeDiff > 0) {
-          events.push({
-            text: `+${likeDiff} like${likeDiff === 1 ? "" : "s"} on "${cur.name}" (Total: ${cur.likes})`,
-            time,
-            unread: true,
-          });
-        }
-
-        const chatDiff = cur.chats - old.chats;
-        if (chatDiff > 0) {
-          events.push({
-            text: `+${chatDiff.toLocaleString()} chat${chatDiff === 1 ? "" : "s"} on "${cur.name}" (Total: ${cur.chats.toLocaleString()})`,
-            time,
-            unread: true,
-          });
-        }
-      }
-
-      return events;
-    }
-
-    function applySnapshot(nextSnap) {
-      const fresh = diffSnapshots(store.snapshot, nextSnap);
-      if (fresh.length > 0) {
-        store.events = [...fresh, ...store.events].slice(0, 150);
-      }
-      store.snapshot = nextSnap;
-      store.lastSync = new Date().toLocaleString();
-      saveStore();
-      render();
-    }
-
-    async function fetchAndSync() {
-      if (!store.profileUrl) return;
-      const refreshBtn = document.getElementById("refreshBtn");
-      const lastSyncText = document.getElementById("lastSyncText");
-      const syncNotice = document.getElementById("syncNotice");
-
-      refreshBtn.disabled = true;
-      lastSyncText.textContent = "Checking...";
-      syncNotice.textContent = "";
-
-      try {
-        const res = await fetch(`${WORKER_URL}?url=${encodeURIComponent(store.profileUrl)}`);
-        if (!res.ok) throw new Error(`Worker returned HTTP ${res.status}`);
-        const html = await res.text();
-
-        const parsed = parseJoylandProfileHtml(html);
-        const foundBots = Object.keys(parsed.bots).length;
-
-        if (foundBots === 0 && !parsed.handle) {
-          lastSyncText.textContent = store.lastSync ? `Last valid sync: ${store.lastSync}` : "SPA shell returned";
-          syncNotice.innerHTML =
-            `Joyland returned an unrendered Vue shell without bot cards. Use <strong>Paste HTML</strong> to import a rendered profile snapshot, or connect a Joyland JSON endpoint.`;
-          return;
-        }
-
-        applySnapshot(parsed);
-      } catch (err) {
-        lastSyncText.textContent = `Check failed: ${err.message}`;
-      } finally {
-        refreshBtn.disabled = false;
-      }
-    }
-
-    function render() {
-      const hasUrl = Boolean(store.profileUrl);
-      document.getElementById("setupCard").classList.toggle("hidden", hasUrl);
-      document.getElementById("dashboard").classList.toggle("hidden", !hasUrl);
-      document.getElementById("refreshBtn").classList.toggle("hidden", !hasUrl);
-      document.getElementById("pasteToggleBtn").classList.toggle("hidden", !hasUrl);
-      document.getElementById("changeLinkBtn").classList.toggle("hidden", !hasUrl);
-
-      if (!hasUrl) return;
-
-      const handle = store.snapshot?.handle;
-      document.getElementById("headerTitle").textContent = handle
-        ? `${handle} // Notifications`
-        : "Joyland Notifications";
-      document.getElementById("profileSubtitle").textContent = store.profileUrl;
-      document.getElementById("lastSyncText").textContent = store.lastSync
-        ? `Updated: ${store.lastSync}`
-        : "Pending first check";
-
-      const snap = store.snapshot;
-      document.getElementById("statFollowers").textContent = (snap?.followers ?? 0).toLocaleString();
-      document.getElementById("statLikes").textContent = (snap?.totalBotLikes ?? 0).toLocaleString();
-      document.getElementById("statChats").textContent = (snap?.totalBotChats ?? 0).toLocaleString();
-
-      const botsList = snap ? Object.values(snap.bots) : [];
-      document.getElementById("botCountBadge").textContent = botsList.length;
-
-      document.getElementById("botsContainer").innerHTML = botsList.length
-        ? botsList
-            .map(
-              (b) => `
-            <div class="bot-row">
-              <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener">${escapeHtml(b.name)}</a>
-              <span class="sub">${b.likes.toLocaleString()} likes · ${b.chats.toLocaleString()} chats</span>
-            </div>`
-            )
-            .join("")
-        : `<div class="sub">No bot cards captured yet. Tap <strong>Paste HTML</strong> if Joyland's background fetch only returns the empty SPA shell.</div>`;
-
-      const unreadCount = store.events.filter((e) => e.unread).length;
-      document.getElementById("unreadBadge").textContent = unreadCount;
-
-      document.getElementById("feedContainer").innerHTML = store.events.length
-        ? store.events
-            .map(
-              (ev) => `
-            <div class="feed-item ${ev.unread ? "unread" : ""}">
-              <div class="feed-title">${escapeHtml(ev.text)}</div>
-              <div class="feed-time">${escapeHtml(ev.time)}</div>
-            </div>`
-            )
-            .join("")
-        : `<div class="sub">No notifications logged yet. Any follower, like, or chat changes will show up here when you open the page.</div>`;
-    }
-
-    // Event bindings
-    document.getElementById("saveProfileBtn").addEventListener("click", () => {
-      const raw = document.getElementById("urlInput").value.trim();
-      const errEl = document.getElementById("setupError");
-      try {
-        const parsedUrl = new URL(raw);
-        if (!parsedUrl.hostname.endsWith("joyland.ai")) {
-          throw new Error("Please enter a valid joyland.ai profile link.");
-        }
-        errEl.textContent = "";
-        store.profileUrl = parsedUrl.toString();
-        store.snapshot = null;
-        store.events = [];
-        store.lastSync = null;
-        saveStore();
-        render();
-        fetchAndSync();
-      } catch (e) {
-        errEl.textContent = e.message;
-      }
-    });
-
-    document.getElementById("refreshBtn").addEventListener("click", fetchAndSync);
-
-    document.getElementById("changeLinkBtn").addEventListener("click", () => {
-      document.getElementById("urlInput").value = store.profileUrl;
-      store.profileUrl = "";
-      saveStore();
-      document.getElementById("pasteCard").classList.add("hidden");
-      render();
-    });
-
-    document.getElementById("pasteToggleBtn").addEventListener("click", () => {
-      document.getElementById("pasteCard").classList.toggle("hidden");
-    });
-
-    document.getElementById("cancelPasteBtn").addEventListener("click", () => {
-      document.getElementById("pasteCard").classList.add("hidden");
-    });
-
-    document.getElementById("importHtmlBtn").addEventListener("click", () => {
-      const rawHtml = document.getElementById("htmlInput").value.trim();
-      const msgEl = document.getElementById("pasteMsg");
-      if (!rawHtml) {
-        msgEl.textContent = "Paste the rendered HTML first.";
-        return;
-      }
-      const parsed = parseJoylandProfileHtml(rawHtml);
-      if (Object.keys(parsed.bots).length === 0 && !parsed.handle) {
-        msgEl.textContent = "Could not find profile elements in that HTML. Make sure you copied the outerHTML of the loaded profile page.";
-        return;
-      }
-      msgEl.textContent = "";
-      document.getElementById("htmlInput").value = "";
-      document.getElementById("pasteCard").classList.add("hidden");
-      applySnapshot(parsed);
-    });
-
-    document.getElementById("markAllReadBtn").addEventListener("click", () => {
-      store.events.forEach((e) => (e.unread = false));
-      saveStore();
-      render();
-    });
-
-    document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn[data-tab]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.tab;
-        document.getElementById("notificationsTab").classList.toggle("hidden", target !== "notifications");
-        document.getElementById("botsTab").classList.toggle("hidden", target !== "bots");
-      });
-    });
-
-    // Auto-run on page open if profile link is cached
-    render();
-    if (store.profileUrl) {
-      fetchAndSync();
-    }
-  </script>
-</body>
+        <nav id="tabBar">
+            <button class="tab-btn active" data-tab="home">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" /></svg><span>Home</span>
+            </button>
+            <button class="tab-btn" data-tab="subs">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M20 8H4V6h16v2zm-2-6H6v2h12V2zm4 10v8c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2v-8c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2zm-6 4l-6-3.27v6.53L16 16z"
+                    /></svg
+                ><span>Following</span>
+            </button>
+            <button class="tab-btn" data-tab="feed">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+                    /></svg
+                ><span>Activities</span>
+            </button>
+        </nav>
+        <!-- Blocker-->
+        <script src="https://doratools.github.io/tools/Javascript/Music/sidebar-module-blocker.js"></script>
+        <!-- Core -->
+        <script src="./core.js"></script>
+        <script src="./addons.js"></script>
+    </body>
 </html>
